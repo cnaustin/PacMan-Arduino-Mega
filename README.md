@@ -136,7 +136,7 @@ sequenceDiagram
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com && cd PacMan-Arduino-Mega
+git clone https://github.com/cnaustin/PacMan-Arduino-Mega.git && cd PacMan-Arduino-Mega
 ```
 
 ### 2. Flash the Arduino Mega Firmware
@@ -189,4 +189,5 @@ dotnet run --project tools/PacManConsole -c Release
 ## License
 
 This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
+
 
