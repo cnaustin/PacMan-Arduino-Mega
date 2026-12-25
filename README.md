@@ -117,7 +117,7 @@ sequenceDiagram
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com && cd PacMan-Arduino-Mega
+git clone https://github.com/cnaustin/PacMan-Arduino-Mega.git && cd PacMan-Arduino-Mega
 ```
 
 ### 2. Flash the Arduino Mega Firmware
