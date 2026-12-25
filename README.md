@@ -130,7 +130,7 @@ sequenceDiagram
 ## Quick Start
 
 ### Prerequisites
-* **Hardware**: Arduino Mega 2560 + USB Type-B cable
+* **Hardware**: Arduino Mega 2560 + standard USB-A to USB-B cable (the square printer-style USB connector)
 * **Firmware Toolchain**: Arduino IDE 2.x (or `arduino-cli`)
 * **Desktop Console**: Windows 10/11 with **.NET 11 SDK** and **Visual Studio 2026** (*.NET desktop development* workload)
 
@@ -140,11 +140,10 @@ git clone https://github.com/cnaustin/PacMan-Arduino-Mega.git && cd PacMan-Ardui
 ```
 
 ### 2. Flash the Arduino Mega Firmware
-1. **Connect Hardware**: Plug your **Arduino Mega 2560** into your PC using a USB Type-B cable (no breadboard wiring or external parts required).
+1. **Connect Hardware**: Plug your **Arduino Mega 2560** into your PC using a standard USB-A to USB-B cable (the square printer-style USB connector) (no breadboard wiring or external parts required).
 2. **Open the Multi-File Sketch**: Launch the **Arduino IDE** and open `firmware/MegaPacMan/MegaPacMan.ino` (**File > Open**). All companion files (`megavm.h`, `megavm.cpp`, `megavm_arcade.cpp`, and `pacman_rom.h`) will automatically load as tabs in the editor.
 3. **Select Board & Processor**:
-   * Go to **Tools > Board > Arduino AVR Boards** and select **Arduino Mega or Mega 2560**.
-   * Confirm **Tools > Processor** is set to **ATmega2560 (Mega 2560)**.
+   * Go to **Tools > Board > Arduino AVR Boards** and select **Arduino Mega or Mega 2560**. (if a **Tools > Processor** submenu appears, leave it on **ATmega2560 (Mega 2560)**).
 4. **Select COM Port**: Go to **Tools > Port** and select the serial port labeled with your Arduino Mega (e.g., `COM3` or `COM4`).
 5. **Verify & Upload**:
    * Click **Verify (`✓`)** to confirm clean compilation, then click **Upload (`→`)** to flash the firmware.
@@ -153,7 +152,7 @@ git clone https://github.com/cnaustin/PacMan-Arduino-Mega.git && cd PacMan-Ardui
 
 ### 3. Build & Run the .NET 11 Desktop Console
 
-#### Option A: Download & Run Prebuilt Executable (No Build Required)
+#### Option A: Download & Run Prebuilt Executable (Easiest — No Build Required)
 1. Download **`PacManConsole-win-x64.zip`** from the [Releases](https://github.com/cnaustin/PacMan-Arduino-Mega/releases/latest) page.
 2. Extract the `.zip` archive to any folder on your Windows PC.
 3. Double-click **`PacManConsole.exe`** to launch the desktop console immediately (self-contained—no .NET SDK or Visual Studio installation required).
@@ -197,6 +196,7 @@ dotnet run --project tools/PacManConsole -c Release
 ## License
 
 This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
+
 
 
 
