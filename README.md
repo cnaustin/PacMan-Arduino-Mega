@@ -1,8 +1,8 @@
-# Pac-Man with Arduino Mega
+﻿# Pac-Man with Arduino Mega
 
 A hardware-hosted retro arcade virtual machine and real-time hardware debugger running on a bare **Arduino Mega 2560** with **zero external components**—just the board and a USB cable.
 
-The ATmega2560 executes game logic inside its **8 KB SRAM** and **256 KB Flash**, while streaming live video frames, CPU registers, disassembled opcodes, and a **4 KB SRAM memory access heatmap** over high-speed USB serial to a **.NET 8 Windows Forms** desktop console.
+The ATmega2560 executes game logic inside its **8 KB SRAM** and **256 KB Flash**, while streaming live video frames, CPU registers, disassembled opcodes, and a **4 KB SRAM memory access heatmap** over high-speed USB serial to a **.NET 11 Windows Forms** desktop console.
 
 ---
 
@@ -10,7 +10,7 @@ The ATmega2560 executes game logic inside its **8 KB SRAM** and **256 KB Flash**
 
 * **Zero Extra Hardware**: Runs on a stock Arduino Mega 2560 over its built-in USB-to-serial connection.
 * **Hardware-Hosted Virtual Machine**: Executes Pac-Man game code directly on the AVR microcontroller with full register (`PC`, `I`, `SP`, `V0–VF`) and stack tracking.
-* **Split-Screen Desktop Console (.NET 8 WinForms)**:
+* **Split-Screen Desktop Console (.NET 11 WinForms)**:
   * **Left Panel**: Real-time Pac-Man arcade display driven by framebuffers streamed from the Mega.
   * **Right Panel**: Live CPU register inspector, 4 KB SRAM read/write heatmap, real-time opcode disassembler log, and interactive execution controls (`RUN`, `STEP`, `PAUSE`, `RESET`).
 * **Cycle-Stepping Debugger**: Pause gameplay at any moment and single-step individual instructions on physical silicon.
@@ -24,7 +24,7 @@ The ATmega2560 executes game logic inside its **8 KB SRAM** and **256 KB Flash**
 ```mermaid
 %%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#0F172A', 'primaryTextColor': '#F8FAFC', 'primaryBorderColor': '#38BDF8', 'lineColor': '#FACC15', 'secondaryColor': '#064E3B', 'tertiaryColor': '#1E293B', 'fontFamily': 'Segoe UI, sans-serif' }}}%%
 flowchart LR
-    subgraph PC["Windows Host (.NET 8 WinForms Console)"]
+    subgraph PC["Windows Host (.NET 11 WinForms Console)"]
         direction TB
         UI["Split-Screen UI<br/>Pac-Man Display + Telemetry"]
         Input["Keyboard Input &<br/>Debug Controls"]
@@ -63,7 +63,7 @@ flowchart LR
 sequenceDiagram
     autonumber
     participant User as Player / Debugger
-    participant WinForms as .NET 8 PacManConsole
+    participant WinForms as .NET 11 PacManConsole
     participant Serial as USB Serial (500 kbps)
     participant Mega as Arduino Mega 2560 VM
 
@@ -93,10 +93,10 @@ sequenceDiagram
 |       |-- chip8_vm.h                       # 4 KB SRAM virtual machine, register file, and opcode declarations
 |       |-- chip8_vm.cpp                     # Fetch/decode/execute loop, sprite collision, and memory heatmap tracker
 |       +-- pacman_rom.h                     # Built-in Pac-Man ROM bytecode stored in ATmega2560 PROGMEM Flash
-|-- tools/                                   # Host PC companion application (.NET 8 Windows Forms)
+|-- tools/                                   # Host PC companion application (.NET 11 Windows Forms)
 |   +-- PacManConsole/
 
-|       |-- PacManConsole.csproj             # .NET 8 Windows Forms project configuration
+|       |-- PacManConsole.csproj             # .NET 11 Windows Forms project configuration
 |       |-- Program.cs                       # Application entry point
 |       |-- MainForm.cs                      # Split-screen Pac-Man canvas, register view, SRAM heatmap, and controls
 |       +-- SerialClient.cs                  # High-speed COM port framing, keyboard forwarding, and packet parser
@@ -113,7 +113,7 @@ sequenceDiagram
 ### Prerequisites
 * **Hardware**: Arduino Mega 2560 + USB Type-B cable
 * **Firmware Toolchain**: Arduino IDE 2.x (or `arduino-cli`)
-* **Desktop Console**: Windows 10/11 with **.NET 8 SDK** (or Visual Studio 2022/2026)
+* **Desktop Console**: Windows 10/11 with **.NET 11 SDK** (or Visual Studio 2022/2026)
 
 ### 1. Clone the Repository
 ```bash
@@ -136,7 +136,7 @@ dotnet run --project tools/PacManConsole
 
 * [x] **v0.1**: Repository architecture, serial protocol spec, and documentation
 * [ ] **v0.2**: Arduino Mega 4 KB SRAM virtual machine core and USB serial telemetry streamer
-* [ ] **v0.3**: .NET 8 Windows Forms split-screen console with live register view and SRAM heatmap
+* [ ] **v0.3**: .NET 11 Windows Forms split-screen console with live register view and SRAM heatmap
 * [ ] **v1.0**: Full playable Pac-Man gameplay, cycle-stepping debugger, and hardware screenshots
 
 ---
@@ -145,7 +145,7 @@ dotnet run --project tools/PacManConsole
 
 * **Author**: Christina Austin ([@cnaustin](https://github.com/cnaustin))
 * **Created**: 12/25/2026
-* **Hardware & Architecture**: Built for the **Arduino Mega 2560 (ATmega2560)** and **.NET 8 Windows Forms**
+* **Hardware & Architecture**: Built for the **Arduino Mega 2560 (ATmega2560)** and **.NET 11 Windows Forms**
 * **Acknowledgments**:
   * Inspired by classic **CHIP-8 / Super-CHIP** virtual machine specifications and retro arcade hardware architecture
   * Original *Pac-Man* concept created by Toru Iwatani and Namco (1980); this project is a non-commercial educational and hardware-debugging showcase
@@ -155,3 +155,4 @@ dotnet run --project tools/PacManConsole
 ## License
 
 This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
+
