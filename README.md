@@ -146,19 +146,20 @@ git clone https://github.com/cnaustin/PacMan-Arduino-Mega.git && cd PacMan-Ardui
 
 ### 3. Build & Run the .NET 11 Desktop Console
 
-#### Option A: Visual Studio
+#### Option A: Download & Run Prebuilt Executable (No Build Required)
+1. Download **`PacManConsole-win-x64.zip`** from the [Releases](https://github.com/cnaustin/PacMan-Arduino-Mega/releases/latest) page.
+2. Extract the `.zip` archive to any folder on your Windows PC.
+3. Double-click **`PacManConsole.exe`** to launch the desktop console immediately (self-contained—no .NET SDK or Visual Studio installation required).
+
+#### Option B: Visual Studio
 1. Open **Visual Studio 2026** > **Open a project or solution** and select `tools/PacManConsole/PacManConsole.csproj`.
 2. Press **`Ctrl + Shift + B`** to compile, then press **`F5`** (or click **Start**) to run `PacManConsole`.
 
-#### Option B: Command Line (`dotnet` CLI)
+#### Option C: Command Line (`dotnet` CLI)
 ```bash
 dotnet build tools/PacManConsole -c Release
 dotnet run --project tools/PacManConsole -c Release
 ```
-
-#### Option C: Run the Standalone `.exe` Directly
-1. Navigate to `tools\PacManConsole\bin\Release\net11.0-windows\` and double-click **`PacManConsole.exe`**.
-2. *(Optional)* To package a single-file executable: `dotnet publish tools/PacManConsole -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true`.
 
 ### 4. Connect & Play
 1. Select your Mega's **COM Port** in the top-right dropdown and click **CONNECT**.
@@ -189,5 +190,6 @@ dotnet run --project tools/PacManConsole -c Release
 ## License
 
 This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
+
 
 
