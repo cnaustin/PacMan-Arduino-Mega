@@ -1,0 +1,25 @@
+<!--
+  File: PacManConsole.csproj
+  Project: Pac-Man with Arduino Mega (PacMan-Arduino-Mega)
+  Author: Christina Austin (@cnaustin)
+  Created: 12/25/2026
+  Revision History:
+    - 12/25/2026: Initial .NET 11 Windows Forms project configuration with System.IO.Ports
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>PacManConsole</AssemblyName>
+    <RootNamespace>PacManConsole</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.IO.Ports" Version="9.0.0" />
+  </ItemGroup>
+
+</Project>

@@ -11,7 +11,6 @@
  *   Declares the MegaPacManVM class, 4 KB virtual SRAM constants, arcade color palette,
  *   and packed binary serial packets (5-byte RX control, 1,060-byte TX telemetry).
  */
-
 #ifndef MEGAVM_H
 #define MEGAVM_H
 

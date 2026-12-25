@@ -1,36 +1,50 @@
-/*
+﻿/*
  * File: MegaPacMan.ino
  * Project: Pac-Man with Arduino Mega (PacMan-Arduino-Mega)
  * Author: Christina Austin (@cnaustin)
  * Created: 12/25/2026
  * Revision History:
- *   - 12/25/2026: Initial 500,000 bps serial bridge, RX parser, and 60 FPS telemetry loop
- *   - 12/25/2026: Updated include to megavm.h and added comprehensive inline comments
+ *   - 12/25/2026: Initial 500,000 bps serial bridge, RX parser, and telemetry loop
+ *   - 12/25/2026: Tuned frame interval to 33,333 us (30 FPS) to prevent USB CDC buffer backlog
+ *   - 12/25/2026: Added chunked 64-byte TX with mid-frame RX polling for instant arrow-key response
  * Description:
  *   Main Arduino Mega 2560 sketch. Synchronizes on 5-byte ControlPackets from the
  *   .NET 11 PacManConsole over USB serial, executes RUN/PAUSE/STEP/RESET commands on
- *   MegaPacManVM, and streams 1,060-byte TelemetryPackets back to Windows at 60 FPS.
+ *   MegaPacManVM, and streams 1,060-byte TelemetryPackets back to Windows at 30 FPS.
  */
 
 #include "megavm.h"
 
-// USB CDC serial baud rate and 60 FPS frame interval (1,000,000 us / 60 = 16,667 us)
+// USB CDC serial baud rate and 30 FPS frame interval (1,000,000 us / 30 = 33,333 us)
+// Pacing at 30 FPS (~31.8 KB/s) prevents ATmega16U2 USB buffer saturation at 500,000 bps
 constexpr uint32_t SERIAL_BAUD_RATE  = 500000;
-constexpr uint32_t FRAME_INTERVAL_US = 16667;
+constexpr uint32_t FRAME_INTERVAL_US = 28500;
 
 // Global virtual machine instance and serial packet buffers
-MegaPacManVM    vm;                              // Hardware-hosted MegaVM & Pac-Man engine
-TelemetryPacket txPacket;                        // Outgoing 1,060-byte binary frame + register snapshot
-uint8_t         rxBuffer[sizeof(ControlPacket)]; // 5-byte staging buffer for incoming PC commands
-uint8_t         rxIndex         = 0;             // Current write index inside rxBuffer (0..4)
+MegaPacManVM    vm;                                 // Hardware-hosted MegaVM & Pac-Man engine
+TelemetryPacket txPacket;                           // Outgoing 1,060-byte binary frame + register snapshot
+uint8_t         rxBuffer[sizeof(ControlPacket)];    // 5-byte staging buffer for incoming PC commands
+uint8_t         rxIndex         = 0;                // Current write index inside rxBuffer (0..4)
 uint8_t         currentState    = VM_STATE_RUNNING; // Active VM execution state (Running / Paused)
-uint8_t         activeKeyMask   = 0;             // Latest keyboard directional bitmask from PC
-uint32_t        lastFrameMicros = 0;             // Timestamp (in microseconds) of last transmitted frame
+uint8_t         activeKeyMask   = 0;                // Latest keyboard directional bitmask from PC
+uint32_t        lastFrameMicros = 0;                // Timestamp (in microseconds) of last transmitted frame
 
-// Helper function: builds and transmits a complete 1,060-byte TelemetryPacket over USB
+// Forward declaration so sendTelemetryFrame() can drain RX bytes between TX chunks
+void pollSerialCommands();
+
+// Builds and transmits the 1,060-byte TelemetryPacket in 64-byte chunks while polling RX keys
 void sendTelemetryFrame() {
     vm.buildTelemetryPacket(txPacket, currentState);
-    Serial.write(reinterpret_cast<const uint8_t*>(&txPacket), sizeof(TelemetryPacket));
+    const uint8_t* ptr = reinterpret_cast<const uint8_t*>(&txPacket);
+    uint16_t remaining = sizeof(TelemetryPacket);
+
+    while (remaining > 0) {
+        uint8_t chunk = (remaining > 64) ? 64 : (uint8_t)remaining;
+        Serial.write(ptr, chunk);
+        ptr += chunk;
+        remaining -= chunk;
+        pollSerialCommands(); // Keep reading incoming arrow keys mid-frame
+    }
 }
 
 // Validates the XOR checksum of a received 5-byte ControlPacket and executes its command
@@ -47,7 +61,7 @@ void processControlPacket(const ControlPacket& pkt) {
     // Handle debugger execution controls (RUN, PAUSE, STEP, RESET)
     switch (pkt.command) {
         case CMD_RUN:
-            // Resume continuous 60 FPS execution
+            // Resume continuous 30 FPS execution
             currentState = VM_STATE_RUNNING;
             break;
 
@@ -111,7 +125,7 @@ void pollSerialCommands() {
 
 // Runs once when the Arduino Mega 2560 powers on or resets
 void setup() {
-    // Configure onboard Pin 13 LED as a visual 60 Hz frame heartbeat indicator
+    // Configure onboard Pin 13 LED as a visual frame heartbeat indicator
     pinMode(LED_BUILTIN, OUTPUT);
     digitalWrite(LED_BUILTIN, LOW);
 
@@ -129,12 +143,12 @@ void setup() {
     lastFrameMicros = micros();
 }
 
-// Main superloop: polls incoming host commands and streams 60 FPS telemetry packets
+// Main superloop: polls incoming host commands and streams 30 FPS telemetry packets
 void loop() {
     // Process any incoming keyboard or debugger control packets immediately
     pollSerialCommands();
 
-    // When in RUN mode, step the arcade VM and stream a telemetry frame every 16.67 ms
+    // When in RUN mode, step the arcade VM and stream a telemetry frame every 33.33 ms
     uint32_t now = micros();
     if (currentState == VM_STATE_RUNNING && (now - lastFrameMicros) >= FRAME_INTERVAL_US) {
         lastFrameMicros = now;
@@ -147,3 +161,5 @@ void loop() {
         sendTelemetryFrame();
     }
 }
+
+

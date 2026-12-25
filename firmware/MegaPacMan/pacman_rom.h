@@ -10,7 +10,6 @@
  *   Stores the virtual machine bytecode loop and 64x24 arcade maze blueprint in
  *   ATmega2560 Flash memory (PROGMEM) so they consume zero physical SRAM until copied.
  */
-
 #ifndef PACMAN_ROM_H
 #define PACMAN_ROM_H
 

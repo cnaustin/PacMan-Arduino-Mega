@@ -4,16 +4,26 @@ A hardware-hosted retro arcade virtual machine and real-time hardware debugger r
 
 The ATmega2560 executes game logic inside its **8 KB SRAM** and **256 KB Flash**, while streaming live video frames, CPU registers, disassembled opcodes, and a **4 KB SRAM memory access heatmap** over high-speed USB serial to a **.NET 11 Windows Forms** desktop console.
 
+![Live Pac-Man Gameplay and Hardware Telemetry Console](images/pac-man.png)
+
 ---
 
 ## Features
 
 * **Zero Extra Hardware**: Runs on a stock Arduino Mega 2560 over its built-in USB-to-serial connection.
-* **Hardware-Hosted Virtual Machine**: Executes Pac-Man game code directly on the AVR microcontroller with full register (`PC`, `I`, `SP`, `V0–VF`) and stack tracking.
+* **Hardware-Hosted Virtual Machine (`MegaVM`)**: Executes Pac-Man game logic and 16-bit virtual opcodes directly on the ATmega2560 microcontroller with full register (`PC`, `I`, `SP`, `V0–VF`) and stack tracking.
 * **Split-Screen Desktop Console (.NET 11 WinForms)**:
-  * **Left Panel**: Real-time Pac-Man arcade display driven by framebuffers streamed from the Mega.
-  * **Right Panel**: Live CPU register inspector, 4 KB SRAM read/write heatmap, real-time opcode disassembler log, and interactive execution controls (`RUN`, `STEP`, `PAUSE`, `RESET`).
+  * **Left Panel**: Real-time 64×24 color Pac-Man arcade display with queued cornering (`Arrows` / `WASD`) and automatic multi-level progression.
+  * **Right Panel**: Live CPU register inspector, 256-cell 4 KB SRAM read/write heatmap, real-time opcode disassembler log, and interactive execution controls (`RUN`, `STEP`, `PAUSE`, `RESET`).
 * **Cycle-Stepping Debugger**: Pause gameplay at any moment and single-step individual instructions on physical silicon.
+
+---
+
+## Console Walkthrough
+
+| Initial Console Startup (`init.png`) | Arduino Mega COM Port Connected (`connect_com_port.png`) |
+| :---: | :---: |
+| ![Initial Startup](images/init.png) | ![COM Port Connected](images/connect_com_port.png) |
 
 ---
 
@@ -37,10 +47,10 @@ flowchart LR
         RAM["4 KB Virtual SRAM<br/>+ Heatmap Tracker"]
     end
 
-    Input -->|"Input & Run/Step/Reset (4 B)"| Serial
+    Input -->|"Input & Run/Step/Reset (5 B)"| Serial
     Serial --> VM
     VM <-->|"Read / Write"| RAM
-    VM -->|"Framebuffer + Registers + Heatmap"| Serial
+    VM -->|"Framebuffer + Registers + Heatmap (1,060 B)"| Serial
     Serial --> UI
 
     classDef pcBox fill:#1E3A8A,stroke:#60A5FA,stroke-width:2px,color:#EFF6FF
@@ -68,42 +78,51 @@ sequenceDiagram
     participant Mega as Arduino Mega 2560 VM
 
     User->>WinForms: Press Arrow Key or Click RUN / STEP
-    WinForms->>Serial: Send 4-Byte Control & Input Packet
+    WinForms->>Serial: Send 5-Byte Control & Input Packet
     Serial->>Mega: RX Interrupt / Packet Parse
 
-    loop Every Frame (60 FPS) or Single Opcode (STEP)
+    loop Every Frame or Single Opcode (STEP)
         Mega->>Mega: Fetch, Decode & Execute Opcode
         Mega->>Mega: Update Registers (PC, I, SP, V0-VF) & SRAM Heatmap
     end
 
-    Mega->>Serial: Stream Binary State Packet (Framebuffer + Registers + Heatmap)
-    Serial->>WinForms: Receive & Validate Frame Packet
+    Mega->>Serial: Stream 1,060-Byte Telemetry Packet (64-Byte Chunks)
+    Serial->>WinForms: Receive & Validate XOR Checksum
     WinForms->>User: Render Pac-Man Maze, Registers & Memory Grid
 ```
+
+---
 
 ## Repository Structure
 
 ```text
-|-- docs/                                    # Architecture notes and serial protocol specification
-|   +-- serial_protocol.md                   # Binary packet layout (PC -> Mega input, Mega -> PC state)
+|-- docs/                                    # Architecture notes and binary protocol specification
+|   +-- serial_protocol.md                   # 5-byte RX / 1,060-byte TX packet layout and color palette
 |-- firmware/                                # Arduino Mega 2560 C++ virtual machine & game engine
 |   +-- MegaPacMan/
 
-|       |-- MegaPacMan.ino                   # Main loop, 500,000 bps serial bridge, and step/run state machine
-|       |-- chip8_vm.h                       # 4 KB SRAM virtual machine, register file, and opcode declarations
-|       |-- chip8_vm.cpp                     # Fetch/decode/execute loop, sprite collision, and memory heatmap tracker
-|       +-- pacman_rom.h                     # Built-in Pac-Man ROM bytecode stored in ATmega2560 PROGMEM Flash
+|       |-- MegaPacMan.ino                   # Main loop, 500,000 bps chunked serial bridge, and RX parser
+|       |-- megavm.h                         # 4 KB SRAM virtual machine, register file, and packet structs
+|       |-- megavm.cpp                       # Fetch/decode/execute loop and 256-cell SRAM heatmap tracker
+|       |-- megavm_arcade.cpp                # Pac-Man queued cornering, ghost AI, and multi-level engine
+|       +-- pacman_rom.h                     # Built-in Pac-Man ROM bytecode & 64x24 maze in PROGMEM Flash
 |-- tools/                                   # Host PC companion application (.NET 11 Windows Forms)
 |   +-- PacManConsole/
 
 |       |-- PacManConsole.csproj             # .NET 11 Windows Forms project configuration
 |       |-- Program.cs                       # Application entry point
-|       |-- MainForm.cs                      # Split-screen Pac-Man canvas, register view, SRAM heatmap, and controls
-|       +-- SerialClient.cs                  # High-speed COM port framing, keyboard forwarding, and packet parser
-|-- Images/                                  # Screenshots and animated GIFs for README.md
-|-- .gitignore                               # Ignores Visual Studio, .NET build outputs, and Arduino build artifacts
+|       |-- MainForm.cs                      # Core form logic, serial state sync, and keyboard forwarding
+|       |-- MainForm.Layout.cs               # Split-screen dark-mode WinForms layout and debugger buttons
+|       |-- MainForm.Rendering.cs            # GDI+ 64x24 color Pac-Man renderer and 16x16 SRAM heatmap
+|       +-- SerialClient.cs                  # High-speed COM port framing, XOR verification, and disassembler
+|-- images/                                  # Live hardware bring-up and gameplay screenshots
+
+|   |-- init.png                             # Initial desktop console startup screen
+|   |-- connect_com_port.png                 # Serial connection established with Arduino Mega 2560
+|   +-- pac-man.png                          # Live Pac-Man gameplay, registers, SRAM heatmap, and opcodes
+|-- .gitignore                               # Ignores Visual Studio, .NET build outputs, and Arduino artifacts
 |-- LICENSE                                  # MIT License
-+-- README.md                                # Project overview, architecture diagram, and quick-start guide
++-- README.md                                # Project overview, diagrams, screenshots, and quick-start guide
 ```
 
 ---
@@ -113,11 +132,11 @@ sequenceDiagram
 ### Prerequisites
 * **Hardware**: Arduino Mega 2560 + USB Type-B cable
 * **Firmware Toolchain**: Arduino IDE 2.x (or `arduino-cli`)
-* **Desktop Console**: Windows 10/11 with **.NET 11 SDK** (or Visual Studio 2022/2026)
+* **Desktop Console**: Windows 10/11 with **.NET 11 SDK** (or Visual Studio 2026)
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/cnaustin/PacMan-Arduino-Mega.git && cd PacMan-Arduino-Mega
+git clone https://github.com/cnaustin/PacMan-Arduino-Mega && cd PacMan-Arduino-Mega
 ```
 
 ### 2. Flash the Arduino Mega Firmware
@@ -134,16 +153,16 @@ dotnet run --project tools/PacManConsole
 
 ## Roadmap
 
-* [x] **v0.1**: Repository architecture, serial protocol spec, and documentation
-* [ ] **v0.2**: Arduino Mega 4 KB SRAM virtual machine core and USB serial telemetry streamer
-* [ ] **v0.3**: .NET 11 Windows Forms split-screen console with live register view and SRAM heatmap
-* [ ] **v1.0**: Full playable Pac-Man gameplay, cycle-stepping debugger, and hardware screenshots
+* [x] **v0.1**: Repository architecture, binary serial protocol spec, and documentation
+* [x] **v0.2**: Arduino Mega 4 KB SRAM virtual machine core (`MegaVM`) and 500 kbps serial telemetry streamer
+* [x] **v0.3**: .NET 11 Windows Forms split-screen console with live register view, SRAM heatmap, and disassembler
+* [x] **v1.0**: Playable multi-level Pac-Man gameplay, cycle-stepping debugger, and live hardware screenshots
 
 ---
 
 ## Author & Credits
 
-* **Author**: Christina Austin ([@cnaustin](https://github.com/cnaustin))
+* **Author**: Christina Austin ([@cnaustin](https://github.com))
 * **Created**: 12/25/2026
 * **Hardware & Architecture**: Built for the **Arduino Mega 2560 (ATmega2560)** and **.NET 11 Windows Forms**
 * **Acknowledgments**:
@@ -155,4 +174,3 @@ dotnet run --project tools/PacManConsole
 ## License
 
 This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
-
