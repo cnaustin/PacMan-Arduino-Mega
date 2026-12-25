@@ -140,9 +140,16 @@ git clone https://github.com/cnaustin/PacMan-Arduino-Mega.git && cd PacMan-Ardui
 ```
 
 ### 2. Flash the Arduino Mega Firmware
-1. Open `firmware/MegaPacMan/MegaPacMan.ino` in the **Arduino IDE**.
-2. Select **Tools > Board > Arduino AVR Boards > Arduino Mega or Mega 2560**, choose your **COM Port**, and click **Upload**.
-3. Close the Arduino Serial Monitor if open so the COM port remains free.
+1. **Connect Hardware**: Plug your **Arduino Mega 2560** into your PC using a USB Type-B cable (no breadboard wiring or external parts required).
+2. **Open the Multi-File Sketch**: Launch the **Arduino IDE** and open `firmware/MegaPacMan/MegaPacMan.ino` (**File > Open**). All companion files (`megavm.h`, `megavm.cpp`, `megavm_arcade.cpp`, and `pacman_rom.h`) will automatically load as tabs in the editor.
+3. **Select Board & Processor**:
+   * Go to **Tools > Board > Arduino AVR Boards** and select **Arduino Mega or Mega 2560**.
+   * Confirm **Tools > Processor** is set to **ATmega2560 (Mega 2560)**.
+4. **Select COM Port**: Go to **Tools > Port** and select the serial port labeled with your Arduino Mega (e.g., `COM3` or `COM4`).
+5. **Verify & Upload**:
+   * Click **Verify (`✓`)** to confirm clean compilation, then click **Upload (`→`)** to flash the firmware.
+   * Wait for **`Done uploading`** in the output console—the onboard **`L`** and **`TX`** LEDs on the Mega will begin flickering as telemetry frames stream over USB.
+6. **Free the Serial Port**: Ensure the Arduino **Serial Monitor** and **Serial Plotter** are closed so the COM port is available for `PacManConsole`.
 
 ### 3. Build & Run the .NET 11 Desktop Console
 
@@ -190,6 +197,7 @@ dotnet run --project tools/PacManConsole -c Release
 ## License
 
 This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
+
 
 
 
