@@ -132,22 +132,37 @@ sequenceDiagram
 ### Prerequisites
 * **Hardware**: Arduino Mega 2560 + USB Type-B cable
 * **Firmware Toolchain**: Arduino IDE 2.x (or `arduino-cli`)
-* **Desktop Console**: Windows 10/11 with **.NET 11 SDK** (or Visual Studio 2026)
+* **Desktop Console**: Windows 10/11 with **.NET 11 SDK** and **Visual Studio 2026** (*.NET desktop development* workload)
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/cnaustin/PacMan-Arduino-Mega && cd PacMan-Arduino-Mega
+git clone https://github.com && cd PacMan-Arduino-Mega
 ```
 
 ### 2. Flash the Arduino Mega Firmware
-1. Open `firmware/MegaPacMan/MegaPacMan.ino` in the Arduino IDE.
-2. Select **Tools > Board > Arduino AVR Boards > Arduino Mega or Mega 2560**.
-3. Select your Mega's **COM Port** and click **Upload**.
+1. Open `firmware/MegaPacMan/MegaPacMan.ino` in the **Arduino IDE**.
+2. Select **Tools > Board > Arduino AVR Boards > Arduino Mega or Mega 2560**, choose your **COM Port**, and click **Upload**.
+3. Close the Arduino Serial Monitor if open so the COM port remains free.
 
-### 3. Build & Run the Desktop Console
+### 3. Build & Run the .NET 11 Desktop Console
+
+#### Option A: Visual Studio
+1. Open **Visual Studio 2026** > **Open a project or solution** and select `tools/PacManConsole/PacManConsole.csproj`.
+2. Press **`Ctrl + Shift + B`** to compile, then press **`F5`** (or click **Start**) to run `PacManConsole`.
+
+#### Option B: Command Line (`dotnet` CLI)
 ```bash
-dotnet run --project tools/PacManConsole
+dotnet build tools/PacManConsole -c Release
+dotnet run --project tools/PacManConsole -c Release
 ```
+
+#### Option C: Run the Standalone `.exe` Directly
+1. Navigate to `tools\PacManConsole\bin\Release\net11.0-windows\` and double-click **`PacManConsole.exe`**.
+2. *(Optional)* To package a single-file executable: `dotnet publish tools/PacManConsole -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true`.
+
+### 4. Connect & Play
+1. Select your Mega's **COM Port** in the top-right dropdown and click **CONNECT**.
+2. Use **Arrow Keys** or **`W A S D`** to move Pac-Man, and **`RUN`**, **`STEP`**, **`PAUSE`**, and **`RESET`** to debug.
 
 ---
 
@@ -174,3 +189,4 @@ dotnet run --project tools/PacManConsole
 ## License
 
 This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
+
