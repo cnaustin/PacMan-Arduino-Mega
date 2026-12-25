@@ -19,14 +19,19 @@ The ATmega2560 executes game logic inside its **8 KB SRAM** and **256 KB Flash**
 
 ## System Architecture
 
+### Component & Data-Flow Overview
+
 ```mermaid
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#0F172A', 'primaryTextColor': '#F8FAFC', 'primaryBorderColor': '#38BDF8', 'lineColor': '#FACC15', 'secondaryColor': '#064E3B', 'tertiaryColor': '#1E293B', 'fontFamily': 'Segoe UI, sans-serif' }}}%%
 flowchart LR
     subgraph PC["Windows Host (.NET 8 WinForms Console)"]
+        direction TB
         UI["Split-Screen UI<br/>Pac-Man Display + Telemetry"]
         Input["Keyboard Input &<br/>Debug Controls"]
     end
 
     subgraph Mega["Arduino Mega 2560 (ATmega2560)"]
+        direction TB
         Serial["USB Serial Bridge<br/>500,000 bps"]
         VM["MegaVM Engine<br/>Fetch / Decode / Execute"]
         RAM["4 KB Virtual SRAM<br/>+ Heatmap Tracker"]
@@ -34,12 +39,47 @@ flowchart LR
 
     Input -->|"Input & Run/Step/Reset (4 B)"| Serial
     Serial --> VM
-    VM <--> RAM
+    VM <-->|"Read / Write"| RAM
     VM -->|"Framebuffer + Registers + Heatmap"| Serial
     Serial --> UI
+
+    classDef pcBox fill:#1E3A8A,stroke:#60A5FA,stroke-width:2px,color:#EFF6FF
+    classDef pcNode fill:#1D4ED8,stroke:#93C5FD,stroke-width:2px,color:#FFFFFF,font-weight:bold
+    classDef megaBox fill:#064E3B,stroke:#34D399,stroke-width:2px,color:#ECFDF5
+    classDef megaNode fill:#047857,stroke:#6EE7B7,stroke-width:2px,color:#FFFFFF,font-weight:bold
+    classDef ramNode fill:#78350F,stroke:#FBBF24,stroke-width:2px,color:#FEF3C7,font-weight:bold
+
+    class PC pcBox
+    class UI,Input pcNode
+    class Mega megaBox
+    class Serial,VM megaNode
+    class RAM ramNode
 ```
 
----
+### Real-Time Frame & Cycle-Step Sequence
+
+```mermaid
+%%{init: {'theme': 'base', 'themeVariables': { 'actorBkg': '#1D4ED8', 'actorBorder': '#93C5FD', 'actorTextColor': '#FFFFFF', 'signalColor': '#FACC15', 'signalTextColor': '#E2E8F0', 'labelBoxBkgColor': '#0F172A', 'labelBoxBorderColor': '#38BDF8', 'labelTextColor': '#F8FAFC', 'loopTextColor': '#FACC15', 'noteBkgColor': '#064E3B', 'noteBorderColor': '#34D399', 'noteTextColor': '#ECFDF5' }}}%%
+sequenceDiagram
+    autonumber
+    participant User as Player / Debugger
+    participant WinForms as .NET 8 PacManConsole
+    participant Serial as USB Serial (500 kbps)
+    participant Mega as Arduino Mega 2560 VM
+
+    User->>WinForms: Press Arrow Key or Click RUN / STEP
+    WinForms->>Serial: Send 4-Byte Control & Input Packet
+    Serial->>Mega: RX Interrupt / Packet Parse
+
+    loop Every Frame (60 FPS) or Single Opcode (STEP)
+        Mega->>Mega: Fetch, Decode & Execute Opcode
+        Mega->>Mega: Update Registers (PC, I, SP, V0-VF) & SRAM Heatmap
+    end
+
+    Mega->>Serial: Stream Binary State Packet (Framebuffer + Registers + Heatmap)
+    Serial->>WinForms: Receive & Validate Frame Packet
+    WinForms->>User: Render Pac-Man Maze, Registers & Memory Grid
+```
 
 ## Repository Structure
 
@@ -77,7 +117,7 @@ flowchart LR
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com && cd pacman-with-arduino-mega
+git clone https://github.com && cd PacMan-Arduino-Mega
 ```
 
 ### 2. Flash the Arduino Mega Firmware
