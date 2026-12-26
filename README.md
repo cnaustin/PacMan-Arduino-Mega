@@ -1,7 +1,7 @@
 ﻿# Pac-Man with Arduino Mega 2560 (`PacMan-Arduino-Mega`)
 
 [![PacMan-Arduino-Mega](https://img.shields.io/badge/PacMan--Arduino--Mega-ATmega2560-00979D?style=for-the-badge&logo=arduino&logoColor=white)](https://github.com/cnaustin/PacMan-Arduino-Mega)
-[![Download Latest Release](https://img.shields.io/github/v/release/cnaustin/PacMan-Arduino-Mega?label=Download%20Latest%20Release&style=for-the-badge&logo=windows)](https://github.com/cnaustin/PacMan-Arduino-Mega/releases/latest)
+[![Download Latest Release](https://img.shields.io/github/v/release/cnaustin/PacMan-Arduino-Mega?label=Download&style=for-the-badge&logo=windows)](https://github.com/cnaustin/PacMan-Arduino-Mega/releases/latest)
 [![License: MIT](https://img.shields.io/github/license/cnaustin/PacMan-Arduino-Mega?style=for-the-badge)](LICENSE)
 [![GitHub Issues](https://img.shields.io/github/issues/cnaustin/PacMan-Arduino-Mega?style=for-the-badge)](https://github.com/cnaustin/PacMan-Arduino-Mega/issues)
 
@@ -9,6 +9,20 @@
 A hardware-backed 1980 arcade Pac-Man implementation and live virtual machine debugger powered by an **Arduino Mega 2560** and a **.NET 11 Windows Forms** split-screen console (`PacManConsole`).
 
 The Arduino Mega executes the Pac-Man arcade logic inside a custom CHIP-8-inspired virtual machine (`MegaVM`) with 4 KB of virtual SRAM, streaming **1,060-byte telemetry frames at 500,000 bps** over USB serial while accepting **5-byte real-time control packets** from the Windows desktop console.
+
+<details>
+<summary><strong>Table of Contents</strong></summary>
+
+- [Quick Start (Windows `.exe` Release)](#quick-start-windows-exe-release)
+- [Screenshots](#screenshots)
+- [Features](#features)
+- [Repository Structure](#repository-structure)
+- [Hardware & Software Requirements](#hardware--software-requirements-building-from-source)
+- [Build & Run from Source](#build--run-from-source)
+- [Controls & Usage](#controls--usage)
+- [Serial Protocol Overview](#serial-protocol-overview-500000-bps-8-n-1)
+
+</details>
 
 ---
 
@@ -60,6 +74,7 @@ No Visual Studio or .NET SDK is required to run the prebuilt Windows release:
 
 ```text
 PacMan-Arduino-Mega/
+├── docs/                           # Architecture & serial protocol documentation
 ├── firmware/
 │   └── MegaPacMan/                 # Arduino Mega 2560 C++ firmware & MegaVM engine
 │       ├── MegaPacMan.ino          # Main sketch, serial framing & 35 FPS frame loop
@@ -164,6 +179,7 @@ cd tools\PacManConsole && dotnet run -c Release
 ## Author
 
 **Christina Austin** ([@cnaustin](https://github.com/cnaustin))
+
 
 
 
