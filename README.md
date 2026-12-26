@@ -80,7 +80,7 @@ PacMan-Arduino-Mega/
 │       ├── MegaPacMan.ino          # Main sketch, serial framing & 35 FPS frame loop
 │       ├── megavm.h                # Packet structs & MegaPacManVM class definition
 │       ├── megavm.cpp              # Virtual machine memory & opcode execution
-│       ├── megavm_arcade.cpp       # Pac-Man game rules, ghost AI & collision logic
+│       ├── megavm_arcade.cpp       # Pac-Man game rules, ghost behavior & collision logic
 │       └── pacman_rom.h            # PROGMEM maze template & virtual ROM bytecode
 ├── images/                         # UI and hardware debugger screenshots
 │   ├── ready.png

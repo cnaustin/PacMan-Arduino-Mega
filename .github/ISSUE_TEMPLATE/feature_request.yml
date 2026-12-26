@@ -8,7 +8,7 @@ body:
     attributes:
       label: Target Area
       options:
-        - Arcade Gameplay & Ghost AI
+        - Arcade Gameplay & Ghost Behavior
         - Hardware Debugger / SRAM Heatmap / Disassembler
         - Arcade Audio Synthesizer
         - External Hardware (Buttons, LEDs, Buzzer, Display)
