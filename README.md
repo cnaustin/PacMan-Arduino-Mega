@@ -62,26 +62,26 @@ No Visual Studio or .NET SDK is required to run the prebuilt Windows release:
 ```text
 PacMan-Arduino-Mega/
 ├── firmware/
-│   └── MegaPacMan/               # Arduino Mega 2560 C++ firmware & MegaVM engine
-│       ├── MegaPacMan.ino        # Main sketch, serial framing & 35 FPS frame loop
-│       ├── megavm.h              # Packet structs & MegaPacManVM class definition
-│       ├── megavm.cpp          # Virtual machine memory & opcode execution
-│       ├── megavm_arcade.cpp     # Pac-Man game rules, ghost AI & collision logic
-│       └── pacman_rom.h        # PROGMEM maze template & virtual ROM bytecode
-├── images/                       # UI and hardware debugger screenshots
+│   └── MegaPacMan/                 # Arduino Mega 2560 C++ firmware & MegaVM engine
+│       ├── MegaPacMan.ino          # Main sketch, serial framing & 35 FPS frame loop
+│       ├── megavm.h                # Packet structs & MegaPacManVM class definition
+│       ├── megavm.cpp              # Virtual machine memory & opcode execution
+│       ├── megavm_arcade.cpp       # Pac-Man game rules, ghost AI & collision logic
+│       └── pacman_rom.h            # PROGMEM maze template & virtual ROM bytecode
+├── images/                         # UI and hardware debugger screenshots
 │   ├── ready.png
 │   ├── game_over.png
 │   ├── com_port.png
 │   ├── cpu_registers.png
 │   └── serial_com_log.png
 ├── tools/
-│   └── PacManConsole/            # .NET 11 Windows Forms desktop console & debugger
-│       ├── Program.cs            # High-DPI WinForms application entry point
-│       ├── MainForm.cs           # Core form, serial telemetry coalescing & input handling
-│       ├── MainForm.Layout.cs    # Custom title bar, split-screen layout & debugger controls
-│       ├── MainForm.Rendering.cs # GDI+ playfield & 16x16 SRAM heatmap renderers
-│       ├── PacManSoundEngine.cs  # Low-latency Win32 waveOut PCM sound synthesizer
-│       └── SerialClient.cs       # 500,000 bps serial protocol, XOR framing & disassembler
+│   └── PacManConsole/              # .NET 11 Windows Forms desktop console & debugger
+│       ├── Program.cs              # High-DPI WinForms application entry point
+│       ├── MainForm.cs             # Core form, serial telemetry coalescing & input handling
+│       ├── MainForm.Layout.cs      # Custom title bar, split-screen layout & debugger controls
+│       ├── MainForm.Rendering.cs   # GDI+ playfield & 16x16 SRAM heatmap renderers
+│       ├── PacManSoundEngine.cs    # Low-latency Win32 waveOut PCM sound synthesizer
+│       └── SerialClient.cs         # 500,000 bps serial protocol, XOR framing & disassembler
 ├── CHANGELOG.md
 ├── LICENSE
 └── README.md
