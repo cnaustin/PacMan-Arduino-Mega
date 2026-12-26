@@ -1,4 +1,4 @@
-﻿/*
+/*
  * File: MegaPacMan.ino
  * Project: Pac-Man with Arduino Mega (PacMan-Arduino-Mega)
  * Author: Christina Austin (@cnaustin)
@@ -12,13 +12,10 @@
  *   .NET 11 PacManConsole over USB serial, executes RUN/PAUSE/STEP/RESET commands on
  *   MegaPacManVM, and streams 1,060-byte TelemetryPackets back to Windows at 30 FPS.
  */
-
 #include "megavm.h"
 
-// USB CDC serial baud rate and 30 FPS frame interval (1,000,000 us / 30 = 33,333 us)
-// Pacing at 30 FPS (~31.8 KB/s) prevents ATmega16U2 USB buffer saturation at 500,000 bps
-constexpr uint32_t SERIAL_BAUD_RATE  = 500000;
-constexpr uint32_t FRAME_INTERVAL_US = 28500;
+constexpr uint32_t SERIAL_BAUD_RATE  = 500000;  // Set up a USB connection at 500,000 bps
+constexpr uint32_t FRAME_INTERVAL_US = 28500;   // 1,000,000 / 28,500 = 35.09 FPS
 
 // Global virtual machine instance and serial packet buffers
 MegaPacManVM    vm;                                 // Hardware-hosted MegaVM & Pac-Man engine
@@ -51,9 +48,8 @@ void sendTelemetryFrame() {
 void processControlPacket(const ControlPacket& pkt) {
     // Verify XOR checksum across bytes 0..3 ('P' ^ 'M' ^ command ^ keyMask)
     uint8_t expectedXor = pkt.magic[0] ^ pkt.magic[1] ^ pkt.command ^ pkt.keyMask;
-    if (pkt.checksum != expectedXor) {
+    if (pkt.checksum != expectedXor) 
         return; // Drop corrupted packet silently
-    }
 
     // Store latest directional input mask from the Windows keyboard
     activeKeyMask = pkt.keyMask;
@@ -64,13 +60,11 @@ void processControlPacket(const ControlPacket& pkt) {
             // Resume continuous 30 FPS execution
             currentState = VM_STATE_RUNNING;
             break;
-
         case CMD_PAUSE:
             // Halt execution and immediately send a frozen register/SRAM snapshot
             currentState = VM_STATE_PAUSED;
             sendTelemetryFrame();
             break;
-
         case CMD_STEP:
             // Execute exactly one virtual opcode on physical silicon, then stay paused
             currentState = VM_STATE_PAUSED;
@@ -78,14 +72,12 @@ void processControlPacket(const ControlPacket& pkt) {
             vm.stepInstruction();
             sendTelemetryFrame();
             break;
-
         case CMD_RESET:
             // Reload ROM from PROGMEM, clear SRAM/registers, and resume running
             vm.reset();
             currentState = VM_STATE_RUNNING;
             sendTelemetryFrame();
             break;
-
         case CMD_NOP:
         default:
             // Input-only update; keep existing RUN or PAUSE state
@@ -100,17 +92,17 @@ void pollSerialCommands() {
 
         if (rxIndex == 0) {
             // Wait for first magic byte 'P' (0x50)
-            if (incoming == 0x50) {
+            if (incoming == 0x50) 
                 rxBuffer[rxIndex++] = incoming;
-            }
-        } else if (rxIndex == 1) {
+        } 
+        else if (rxIndex == 1) {
             // Verify second magic byte 'M' (0x4D); resync if mismatched
-            if (incoming == 0x4D) {
+            if (incoming == 0x4D) 
                 rxBuffer[rxIndex++] = incoming;
-            } else {
+            else 
                 rxIndex = (incoming == 0x50) ? 1 : 0;
-            }
-        } else {
+        } 
+        else {
             // Collect remaining payload and checksum bytes until full 5-byte packet arrives
             rxBuffer[rxIndex++] = incoming;
             if (rxIndex == sizeof(ControlPacket)) {
@@ -134,9 +126,8 @@ void setup() {
 
     // Initialize high-speed 500,000 bps USB serial connection
     Serial.begin(SERIAL_BAUD_RATE);
-    while (!Serial) {
+    while (!Serial) 
         ; // Wait for USB serial port enumeration
-    }
 
     // Initialize virtual machine state and record starting frame timestamp
     vm.reset();
@@ -156,10 +147,18 @@ void loop() {
         // Toggle onboard LED as a live visual heartbeat during active streaming
         digitalWrite(LED_BUILTIN, !digitalRead(LED_BUILTIN));
 
-        // Advance game simulation by 1 frame and transmit the 1,060-byte TelemetryPacket
+        // Advance game simulation by 1 frame; enter GAMEOVER if lives hit 0
         vm.updateFrame(activeKeyMask);
+        sendTelemetryFrame();
+        if (txPacket.lives == 0) {
+            currentState = VM_STATE_GAMEOVER;
+            sendTelemetryFrame();
+        }
+    }
+    else if (currentState == VM_STATE_GAMEOVER && (activeKeyMask & KEY_START)) {
+        // Press Enter or Space in PacManConsole to start a new game after Game Over
+        vm.reset();
+        currentState = VM_STATE_RUNNING;
         sendTelemetryFrame();
     }
 }
-
-

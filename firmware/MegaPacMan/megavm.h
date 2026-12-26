@@ -10,6 +10,13 @@
  * Description:
  *   Declares the MegaPacManVM class, 4 KB virtual SRAM constants, arcade color palette,
  *   and packed binary serial packets (5-byte RX control, 1,060-byte TX telemetry).
+ *
+ *   4K ADDRESS SPACE LAYOUT:
+ *   • 0x0000 – 0x01FF (Bytes 0 – 511): Reserved system/font/scratchpad space (512 bytes).
+ *   • 0x0200 – 0x02FF (Bytes 512 – 767): Program ROM (256 bytes) —this is where the ROM bytecode loads so it has plenty of room to run.
+ *   • 0x0300 – 0x0BFF (2,304 bytes): Data & Work RAM—where indexReg (I) points so the VM can read/write sprites, state variables, and tables without colliding with the instructions sitting in 0x0200–0x02FF.
+ *   • 0x0C00 – 0x0EFF (Bytes 3,072 – 3,839): Video RAM (VRAM) (768 bytes) storing the 64 × 24 packed 4-bit playfield pixels.
+ *   • 0x0F00 – 0x0FFF (Bytes 3,840 – 4,095): Upper system/stack/scratchpad space (256 bytes), ending at the very last byte (0x0FFF).
  */
 #ifndef MEGAVM_H
 #define MEGAVM_H
@@ -18,13 +25,13 @@
 #include <stdint.h>
 
 // Virtual machine memory layout and display geometry constants
-constexpr uint16_t VM_SRAM_SIZE     = 4096; // 4 KB virtual address space (0x0000 - 0x0FFF) inside Mega's 8 KB SRAM
-constexpr uint16_t VM_PROGRAM_START = 0x0200; // Standard entry address where ROM bytecode is loaded
-constexpr uint8_t  VM_STACK_DEPTH   = 16;   // Maximum nested subroutine call depth (16 levels)
-constexpr uint8_t  FB_WIDTH         = 64;   // Horizontal playfield resolution in tiles/pixels
-constexpr uint8_t  FB_HEIGHT        = 24;   // Vertical playfield resolution in tiles/pixels
-constexpr uint16_t FB_PACKED_BYTES  = 768;  // 64 * 24 / 2 bytes (2 x 4-bit color pixels packed per byte)
-constexpr uint16_t HEATMAP_CELLS    = 256;  // 256 cells summarizing 4 KB SRAM (16 consecutive bytes per cell)
+constexpr uint16_t VM_SRAM_SIZE     = 4096;     // 4 KB virtual address space (0x0000 - 0x0FFF) inside Mega's 8 KB SRAM
+constexpr uint16_t VM_PROGRAM_START = 0x0200;   // Standard entry address where ROM bytecode is loaded
+constexpr uint8_t  VM_STACK_DEPTH   = 16;       // Maximum nested subroutine call depth (16 levels)
+constexpr uint8_t  FB_WIDTH         = 64;       // Horizontal playfield resolution in tiles/pixels
+constexpr uint8_t  FB_HEIGHT        = 24;       // Vertical playfield resolution in tiles/pixels
+constexpr uint16_t FB_PACKED_BYTES  = 768;      // 64 * 24 / 2 bytes (2 x 4-bit color pixels packed per byte)
+constexpr uint16_t HEATMAP_CELLS    = 256;      // 256 cells summarizing 4 KB SRAM (16 consecutive bytes per cell)
 
 // Execution states reported in TelemetryPacket.vmState (matches docs/serial_protocol.md)
 enum VmExecState : uint8_t {
@@ -142,19 +149,19 @@ private:
     uint8_t readMem(uint16_t addr);
 
     // Writes one byte to virtual SRAM and boosts the corresponding heatmap cell
-    void    writeMem(uint16_t addr, uint8_t value);
+    void writeMem(uint16_t addr, uint8_t value);
 
     // Adds heat intensity (clamped to 255) to the 16-byte block containing addr
-    void    recordHeat(uint16_t addr, uint8_t boost);
+    void recordHeat(uint16_t addr, uint8_t boost);
 
     // Populates playfield[][] from MAZE_TEMPLATE in PROGMEM and places Pac-Man and ghosts
-    void    initMaze();
+    void initMaze();
 
     // Composites walls, dots, fruit, Pac-Man, and ghosts into packed 4-bit VRAM (0x0C00..0x0EFF)
-    void    renderPlayfield();
+    void renderPlayfield();
 
     // Returns true if (x, y) is out of bounds or contains a maze wall tile
-    bool    isWall(uint8_t x, uint8_t y) const;
+    bool isWall(uint8_t x, uint8_t y) const;
 };
 
 #endif // MEGAVM_H

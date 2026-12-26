@@ -37,9 +37,8 @@ void MegaPacManVM::reset() {
   lastAddr = VM_PROGRAM_START;
 
   // Copy ROM bytecode from ATmega2560 Flash (PROGMEM) into virtual SRAM at 0x0200
-  for (uint16_t i = 0; i < PACMAN_ROM_SIZE; i++) {
+  for (uint16_t i = 0; i < PACMAN_ROM_SIZE; i++) 
     writeMem(VM_PROGRAM_START + i, pgm_read_byte(&PACMAN_ROM[i]));
-  }
 
   // Reset arcade score, lives, timers, and maze layout
   score = 0;
@@ -75,9 +74,8 @@ void MegaPacManVM::recordHeat(uint16_t addr, uint8_t boost) {
 
 // Cools down every heatmap cell slightly per frame so inactive RAM fades back to dark blue
 void MegaPacManVM::decayHeatmap() {
-  for (uint16_t i = 0; i < HEATMAP_CELLS; i++) {
+  for (uint16_t i = 0; i < HEATMAP_CELLS; i++) 
     heatmap[i] = (heatmap[i] > 6) ? (heatmap[i] - 6) : 0;
-  }
 }
 
 // Fetches, decodes, and executes one 16-bit virtual CPU instruction
@@ -100,10 +98,10 @@ void MegaPacManVM::stepInstruction() {
     case 0x0000:
       if (opcode == 0x00E0) {
         // 00E0 (CLS): Clear virtual VRAM region in SRAM
-        for (uint16_t addr = 0x0F00; addr < 0x0FFF; addr++) {
+        for (uint16_t addr = 0x0F00; addr < 0x0FFF; addr++) 
           writeMem(addr, 0x00);
-        }
-      } else if (opcode == 0x00EE && sp > 0) {
+      } 
+      else if (opcode == 0x00EE && sp > 0) {
         // 00EE (RET): Pop return address from call stack into PC
         pc = stack[--sp];
       }
@@ -124,16 +122,14 @@ void MegaPacManVM::stepInstruction() {
 
     case 0x3000:
       // 3XNN (SE Vx, byte): Skip next instruction if Vx equals NN
-      if (v[x] == nn) {
+      if (v[x] == nn) 
         pc += 2;
-      }
       break;
 
     case 0x4000:
       // 4XNN (SNE Vx, byte): Skip next instruction if Vx does not equal NN
-      if (v[x] != nn) {
+      if (v[x] != nn) 
         pc += 2;
-      }
       break;
 
     case 0x6000:
@@ -150,7 +146,8 @@ void MegaPacManVM::stepInstruction() {
       if (n == 0x0) {
         // 8XY0 (LD Vx, Vy): Copy value of register Vy into Vx
         v[x] = v[y];
-      } else if (n == 0x4) {
+      } 
+      else if (n == 0x4) {
         // 8XY4 (ADD Vx, Vy): Add Vy to Vx and set VF = 1 on 8-bit overflow
         uint16_t sum = (uint16_t)v[x] + v[y];
         v[0xF] = (sum > 0xFF) ? 1 : 0;
@@ -183,10 +180,12 @@ void MegaPacManVM::stepInstruction() {
       if (nn == 0x15) {
         // FX15 (LD DT, Vx): Load Delay Timer from Vx
         delayTimer = v[x];
-      } else if (nn == 0x18) {
+      } 
+      else if (nn == 0x18) {
         // FX18 (LD ST, Vx): Load Sound Timer from Vx
         soundTimer = v[x];
-      } else if (nn == 0x1E) {
+      } 
+      else if (nn == 0x1E) {
         // FX1E (ADD I, Vx): Add Vx to Index register I
         indexReg = (indexReg + v[x]) & 0x0FFF;
       }

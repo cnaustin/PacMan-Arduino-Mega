@@ -40,6 +40,7 @@ public sealed partial class MainForm : Form {
     private static readonly Color AccentGold = Color.FromArgb(250, 204, 21);
 
     private readonly SerialClient serialClient = new();
+        private readonly PacManSoundEngine soundEngine = new();
     private TelemetrySnapshot? latestSnapshot;
     private byte activeKeyMask;
     private ushort lastLoggedAddr = 0xFFFF;
@@ -49,6 +50,7 @@ public sealed partial class MainForm : Form {
     private readonly DoubleBufferedPanel heatmapCanvas = new();
     private readonly ComboBox portComboBox = new();
     private readonly Button connectButton = new();
+        private readonly Button muteButton = new();
     private readonly Label statusBanner = new();
     private readonly Label scoreLivesLabel = new();
     private readonly Label pcLabel = new();
@@ -61,7 +63,10 @@ public sealed partial class MainForm : Form {
     /// Initializes a new instance of the <see cref="MainForm"/> class.
     /// </summary>
     public MainForm() {
-        Text = "MegaVM - Hardware-Hosted Arcade Console (Arduino Mega 2560)";
+        Text = "Pac-Man   Arduino Mega 2560";
+        FormBorderStyle = FormBorderStyle.None;
+        Padding = new Padding(1);
+        Icon = CreatePacManIcon();
         Size = new Size(1240, 740);
         MinimumSize = new Size(1060, 660);
         StartPosition = FormStartPosition.CenterScreen;
@@ -74,25 +79,53 @@ public sealed partial class MainForm : Form {
         RefreshComPorts();
     }
 
+    /// <summary>
+    /// Generates a 32x32 transparent Pac-Man <see cref="Icon"/> for the window title bar and Windows taskbar.
+    /// </summary>
+    /// <returns>An <see cref="Icon"/> depicting the classic yellow Pac-Man with an open mouth and dark eye.</returns>
+    private static Icon CreatePacManIcon() {
+        using Bitmap bmp = new(32, 32);
+        using Graphics g = Graphics.FromImage(bmp);
+        g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+        g.Clear(Color.Transparent);
+
+        using SolidBrush bodyBrush = new(Color.FromArgb(250, 204, 21));
+        g.FillPie(bodyBrush, 2, 2, 28, 28, 35F, 290F);
+        g.FillEllipse(Brushes.Black, 14, 7, 4, 4);
+
+        return Icon.FromHandle(bmp.GetHicon());
+    }
+
+    /// <summary>
+    /// Executes <see cref="WireEvents"/>.
+    /// </summary>
     private void WireEvents() {
         serialClient.PacketReceived += OnTelemetryReceived;
         serialClient.StatusChanged += OnSerialStatusChanged;
         base.KeyDown += OnConsoleKeyDown;
         base.KeyUp += OnConsoleKeyUp;
-        FormClosing += (_, _) => serialClient.Dispose();
+        FormClosing += (_, _) => { soundEngine.Dispose(); serialClient.Dispose(); };
     }
 
+    /// <summary>
+    /// Executes <see cref="RefreshComPorts"/>.
+    /// </summary>
     private void RefreshComPorts() {
         string[] ports = SerialClient.GetAvailablePorts();
         portComboBox.Items.Clear();
         portComboBox.Items.AddRange(ports);
-        if (ports.Length > 0)
-            portComboBox.SelectedIndex = ports.Length - 1;
+        int com3Idx = Array.IndexOf(ports, "COM3"); if (com3Idx >= 0) portComboBox.SelectedIndex = com3Idx; else if (ports.Length > 0) portComboBox.SelectedItem = "COM3"; if (portComboBox.SelectedIndex < 0) portComboBox.SelectedIndex = ports.Length - 1;
     }
 
+    /// <summary>
+    /// Executes <see cref="OnConnectClicked"/>.
+    /// </summary>
+    /// <param name="sender">The sender parameter.</param>
+    /// <param name="e">The e parameter.</param>
     private void OnConnectClicked(object? sender, EventArgs e) {
         if (serialClient.IsConnected) {
-            serialClient.Disconnect();
+            soundEngine.StopAll();
+                serialClient.Disconnect();
             connectButton.Text = "CONNECT";
             connectButton.BackColor = Color.FromArgb(37, 99, 235);
             return;
@@ -104,10 +137,16 @@ public sealed partial class MainForm : Form {
                 connectButton.Text = "DISCONNECT";
                 connectButton.BackColor = Color.FromArgb(185, 28, 28);
                 serialClient.SendControl(CmdRun, activeKeyMask);
+                soundEngine.PlayIntroJingle();
             }
         }
     }
 
+    /// <summary>
+    /// Executes <see cref="OnSerialStatusChanged"/>.
+    /// </summary>
+    /// <param name="message">The message parameter.</param>
+    /// <param name="connected">The connected parameter.</param>
     private void OnSerialStatusChanged(string message, bool connected) {
         if (InvokeRequired) {
             BeginInvoke(() => OnSerialStatusChanged(message, connected));
@@ -127,13 +166,17 @@ public sealed partial class MainForm : Form {
             BeginInvoke(RenderLatestSnapshot);
     }
 
+    /// <summary>
+    /// Executes <see cref="RenderLatestSnapshot"/>.
+    /// </summary>
     private void RenderLatestSnapshot() {
         Interlocked.Exchange(ref uiUpdatePending, 0);
         TelemetrySnapshot? snapshot = Volatile.Read(ref latestSnapshot);
         if (snapshot == null)
             return;
 
-        scoreLivesLabel.Text = $"1UP: {snapshot.Score:D5}    LIVES: {snapshot.Lives}    [ARROWS / WASD TO MOVE]";
+        soundEngine.ProcessTelemetry(snapshot.VmState, snapshot.Score, snapshot.Lives, snapshot.Flags);
+            scoreLivesLabel.Text = $"1UP: {snapshot.Score:D5}    LIVES: {snapshot.Lives}    [ARROWS / WASD TO MOVE]";
         pcLabel.Text = $"PC: 0x{snapshot.Pc:X4}";
         indexLabel.Text = $"I:  0x{snapshot.IndexReg:X4}";
         spLabel.Text = $"SP: 0x{snapshot.Sp:X2}";
@@ -163,9 +206,23 @@ public sealed partial class MainForm : Form {
             ApplyDirectionKey(key);
             return true;
         }
+        if (key is Keys.Enter or Keys.Space) {
+            activeKeyMask &= unchecked((byte)~KeyMaskStart);
+            var snap = Volatile.Read(ref latestSnapshot);
+            if (snap != null && (snap.Lives == 0 || snap.VmState == 0x03)) {
+                instructionLog.Items.Clear();
+                lastLoggedAddr = 0xFFFF;
+                serialClient.SendControl(CmdReset, activeKeyMask);
+            }
+            return true;
+        }
         return base.ProcessCmdKey(ref msg, keyData);
     }
 
+    /// <summary>
+    /// Executes <see cref="ApplyDirectionKey"/>.
+    /// </summary>
+    /// <param name="key">The key parameter.</param>
     private void ApplyDirectionKey(Keys key) {
         byte dirBit = key switch {
             Keys.Up or Keys.W => KeyMaskUp,
@@ -186,6 +243,11 @@ public sealed partial class MainForm : Form {
         }
     }
 
+    /// <summary>
+    /// Executes <see cref="OnConsoleKeyDown"/>.
+    /// </summary>
+    /// <param name="sender">The sender parameter.</param>
+    /// <param name="e">The e parameter.</param>
     private void OnConsoleKeyDown(object? sender, KeyEventArgs e) {
         if (e.KeyCode is Keys.W or Keys.S or Keys.A or Keys.D) {
             ApplyDirectionKey(e.KeyCode);
@@ -200,6 +262,11 @@ public sealed partial class MainForm : Form {
         }
     }
 
+    /// <summary>
+    /// Executes <see cref="OnConsoleKeyUp"/>.
+    /// </summary>
+    /// <param name="sender">The sender parameter.</param>
+    /// <param name="e">The e parameter.</param>
     private void OnConsoleKeyUp(object? sender, KeyEventArgs e) {
         if (e.KeyCode is Keys.Enter or Keys.Space) {
             activeKeyMask &= unchecked((byte)~KeyMaskStart);
@@ -208,10 +275,12 @@ public sealed partial class MainForm : Form {
     }
 }
 
+/// <summary>
+/// Represents the <see cref="DoubleBufferedPanel"/> class.
+/// </summary>
 internal sealed class DoubleBufferedPanel : Panel {
     public DoubleBufferedPanel() {
         DoubleBuffered = true;
         ResizeRedraw = true;
     }
 }
-

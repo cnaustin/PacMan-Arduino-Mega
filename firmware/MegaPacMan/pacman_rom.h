@@ -9,6 +9,16 @@
  * Description:
  *   Stores the virtual machine bytecode loop and 64x24 arcade maze blueprint in
  *   ATmega2560 Flash memory (PROGMEM) so they consume zero physical SRAM until copied.
+
+ *   In MegaPacManVM (and CHIP-8), every 16-bit instruction is packed into 4 hex nibbles (4 bits each). 
+ *   0x6000, 0x6001, 0xA300, 0x7001, 0x8200
+ *   First nibble                                   Second nibble           Third                   Fourth nibble       
+ *   6 = Load a const num into a reg                0 = into reg V0         00 = the num 0x00       Combined                     
+ *   6 = Load a const num into a reg                1 = into reg V1         01 = the num 0x01       Combined                       
+ *   A = Load a 12-bit mem addr into Index Reg I    300 = 12-bit target addr: (0x0300) inside the 4 KB sram array
+ *   7 = Add a const num to a reg                   0 = into regi V0        01 = Add 1 to whatever is currently in V0.
+ *   8 = Reg-to-reg ALU / transfer operations       2 = destination reg V2  0 = source reg V0       0 = direct copy V0 = V2    
+ *   TODO...  
  */
 #ifndef PACMAN_ROM_H
 #define PACMAN_ROM_H

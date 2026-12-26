@@ -1,4 +1,4 @@
-/*
+﻿/*
  * File: MainForm.Rendering.cs
  * Project: Pac-Man with Arduino Mega (PacMan-Arduino-Mega)
  * Author: Christina Austin (@cnaustin)
@@ -17,8 +17,15 @@ using System.Windows.Forms;
 
 namespace PacManConsole;
 
+/// <summary>
+/// Represents the <see cref="MainForm"/> class.
+/// </summary>
 public sealed partial class MainForm {
     // 4-bit color palette matching Section 3 of docs/serial_protocol.md
+    private int lastPacX = -1, lastPacY = -1;
+    private float pacMouthStartAngle = 35F;
+    private bool pacMouthOpen = true;
+
     private static readonly Color[] ArcadePalette = [
         Color.FromArgb(5, 7, 14),      // 0x0: Maze Background
         Color.FromArgb(30, 64, 175),   // 0x1: Maze Wall
@@ -97,13 +104,74 @@ public sealed partial class MainForm {
                     // Classic yellow Pac-Man wedge with open mouth
                     float size = Math.Min(cellW, cellH) * 1.15F;
                     using SolidBrush pacBrush = new(tileColor);
-                    g.FillPie(pacBrush, px - (size - cellW) / 2F, py - (size - cellH) / 2F, size, size, 35F, 290F);
+                    if (lastPacX >= 0 && (x != lastPacX || y != lastPacY)) {
+                        int dx = x - lastPacX, dy = y - lastPacY;
+                                            if (Math.Abs(dx) == 1) pacMouthStartAngle = dx > 0 ? 0F : 180F;
+                    else if (Math.Abs(dy) == 1) pacMouthStartAngle = dy > 0 ? 90F : 270F;
+                    pacMouthOpen = !pacMouthOpen;
+                } else if ((activeKeyMask & 0x08) != 0) pacMouthStartAngle = 0F;
+                else if ((activeKeyMask & 0x02) != 0) pacMouthStartAngle = 90F;
+                else if ((activeKeyMask & 0x04) != 0) pacMouthStartAngle = 180F;
+                else if ((activeKeyMask & 0x01) != 0) pacMouthStartAngle = 270F;
+                lastPacX = x; lastPacY = y;
+                float pSize = Math.Min(cellW, cellH) * 1.35F;
+                float pLeft = px - (pSize - cellW) / 2F;
+                float pTop = py - (pSize - cellH) / 2F;
+                float mouthGap = pacMouthOpen ? 38F : 6F;
+                g.FillPie(pacBrush, pLeft, pTop, pSize, pSize, pacMouthStartAngle + mouthGap, 360F - (mouthGap * 2F));
+                float eyeR = Math.Max(1.6F, pSize * 0.08F);
+                float eyeX = pLeft + pSize * (pacMouthStartAngle == 180F ? 0.52F : 0.48F);
+                float eyeY = pTop + pSize * (pacMouthStartAngle is 90F or 270F ? 0.45F : 0.22F);
+                if (pacMouthStartAngle == 90F) eyeX = pLeft + pSize * 0.68F;
+                if (pacMouthStartAngle == 270F) eyeX = pLeft + pSize * 0.26F;
+                g.FillEllipse(Brushes.Black, eyeX - eyeR, eyeY - eyeR, eyeR * 2F, eyeR * 2F);
                 }
                 else if(colorIdx is >= 5 and <= 9) {
                     // Ghost sprite silhouette (Blinky, Pinky, Inky, Clyde, or Frightened Blue)
-                    float size = Math.Min(cellW, cellH) * 1.15F;
+                    // Classic 1980 arcade ghost: domed head, 3-wave scalloped skirt, and eyes
+                    float size = Math.Min(cellW, cellH) * 1.35F;
+                    float gx = px - (size - cellW) / 2F;
+                    float gy = py - (size - cellH) / 2F;
+                    float skirtTop = gy + size * 0.80F;
+                    float bottom = gy + size;
+                    float w3 = size / 3F;
+
+                    using GraphicsPath body = new();
+                    body.AddArc(gx, gy, size, size, 180F, 180F);
+                    body.AddLine(gx + size, gy + size * 0.5F, gx + size, bottom);
+                    body.AddLine(gx + size, bottom, gx + size - w3 * 0.5F, skirtTop);
+                    body.AddLine(gx + size - w3 * 0.5F, skirtTop, gx + size - w3, bottom);
+                    body.AddLine(gx + size - w3, bottom, gx + size * 0.5F, skirtTop);
+                    body.AddLine(gx + size * 0.5F, skirtTop, gx + w3, bottom);
+                    body.AddLine(gx + w3, bottom, gx + w3 * 0.5F, skirtTop);
+                    body.AddLine(gx + w3 * 0.5F, skirtTop, gx, bottom);
+                    body.CloseFigure();
+
                     using SolidBrush ghostBrush = new(tileColor);
-                    g.FillEllipse(ghostBrush, px - (size - cellW) / 2F, py - (size - cellH) / 2F, size, size);
+                    g.FillPath(ghostBrush, body);
+
+                    float eyeW = size * 0.25F, eyeH = size * 0.32F, eyeY = gy + size * 0.26F;
+                    float leftEyeX = gx + size * 0.20F, rightEyeX = gx + size * 0.55F;
+                    if (colorIdx == 9) {
+                        using SolidBrush eyeBrush = new(Color.FromArgb(254, 240, 138));
+                        g.FillEllipse(eyeBrush, leftEyeX + eyeW * 0.15F, eyeY + eyeH * 0.15F, eyeW * 0.65F, eyeH * 0.65F);
+                        g.FillEllipse(eyeBrush, rightEyeX + eyeW * 0.15F, eyeY + eyeH * 0.15F, eyeW * 0.65F, eyeH * 0.65F);
+                        using Pen mouthPen = new(Color.FromArgb(254, 240, 138), Math.Max(1.3F, size * 0.08F));
+                        float my = gy + size * 0.70F;
+                        g.DrawLines(mouthPen, new[] {
+                            new PointF(gx + size * 0.18F, my),
+                            new PointF(gx + size * 0.34F, my - size * 0.08F),
+                            new PointF(gx + size * 0.50F, my),
+                            new PointF(gx + size * 0.66F, my - size * 0.08F),
+                            new PointF(gx + size * 0.82F, my)
+                        });
+                    } else {
+                        g.FillEllipse(Brushes.White, leftEyeX, eyeY, eyeW, eyeH);
+                        g.FillEllipse(Brushes.White, rightEyeX, eyeY, eyeW, eyeH);
+                        using SolidBrush pupilBrush = new(Color.FromArgb(30, 64, 175));
+                        g.FillEllipse(pupilBrush, leftEyeX + eyeW * 0.25F, eyeY + eyeH * 0.25F, eyeW * 0.55F, eyeH * 0.55F);
+                        g.FillEllipse(pupilBrush, rightEyeX + eyeW * 0.25F, eyeY + eyeH * 0.25F, eyeW * 0.55F, eyeH * 0.55F);
+                    }
                 }
                 else {
                     // Emerald bonus fruit item
@@ -112,6 +180,20 @@ public sealed partial class MainForm {
                     g.FillEllipse(fruitBrush, px + (cellW - size) / 2F, py + (cellH - size) / 2F, size, size);
                 }
             }
+        }
+        var snap = Volatile.Read(ref latestSnapshot);
+        if (snap != null && (snap.Flags & 0x04) != 0) {
+            using var readyFont = new Font("Consolas", 18f, FontStyle.Bold);
+            using var readyBrush = new SolidBrush(AccentGold);
+            var sz = e.Graphics.MeasureString("READY!", readyFont);
+            e.Graphics.DrawString("READY!", readyFont, readyBrush, (arcadeCanvas.Width - sz.Width) / 2f, arcadeCanvas.Height * 0.56f);
+        }
+        if (snap != null && (snap.Lives == 0 || snap.VmState == 0x03)) {
+            using var overFont = new Font("Consolas", 18f, FontStyle.Bold);
+            using var overBrush = new SolidBrush(Color.FromArgb(239, 68, 68));
+            const string msg = "GAME OVER - PRESS ENTER";
+            var sz = e.Graphics.MeasureString(msg, overFont);
+            e.Graphics.DrawString(msg, overFont, overBrush, (arcadeCanvas.Width - sz.Width) / 2f, arcadeCanvas.Height * 0.56f);
         }
     }
 
@@ -154,5 +236,5 @@ public sealed partial class MainForm {
         if(heat < 170)
             return Color.FromArgb(16, 185, 129);
         return Color.FromArgb(250, 204, 21);
-    }
+}
 }

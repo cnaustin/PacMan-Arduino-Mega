@@ -1,4 +1,4 @@
-﻿/*
+﻿﻿/*
  * File: SerialClient.cs
  * Project: Pac-Man with Arduino Mega (PacMan-Arduino-Mega)
  * Author: Christina Austin (@cnaustin)
