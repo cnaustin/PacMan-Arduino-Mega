@@ -26,9 +26,6 @@ No Visual Studio or .NET SDK is required to run the prebuilt Windows release:
 
 ## Screenshots
 
-### Initial Startup & Waiting for Connection
-![PacManConsole Initial Startup Screen](images/init.png)
-
 ### Gameplay & Ready State
 ![Pac-Man Ready Screen and Live Telemetry](images/ready.png)
 
@@ -72,7 +69,6 @@ PacMan-Arduino-Mega/
 │       ├── megavm_arcade.cpp     # Pac-Man game rules, ghost AI & collision logic
 │       └── pacman_rom.h        # PROGMEM maze template & virtual ROM bytecode
 ├── images/                       # UI and hardware debugger screenshots
-│   ├── init.png
 │   ├── ready.png
 │   ├── game_over.png
 │   ├── com_port.png
@@ -169,6 +165,7 @@ cd tools\PacManConsole && dotnet run -c Release
 ## Author
 
 **Christina Austin** ([@cnaustin](https://github.com/cnaustin))
+
 
 
 
