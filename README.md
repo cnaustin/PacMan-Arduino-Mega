@@ -3,7 +3,6 @@
 [![PacMan-Arduino-Mega](https://img.shields.io/badge/PacMan--Arduino--Mega-ATmega2560-00979D?style=for-the-badge&logo=arduino&logoColor=white)](https://github.com/cnaustin/PacMan-Arduino-Mega)
 [![Download Latest Release](https://img.shields.io/github/v/release/cnaustin/PacMan-Arduino-Mega?label=Download%20Latest%20Release&style=for-the-badge&logo=windows)](https://github.com/cnaustin/PacMan-Arduino-Mega/releases/latest)
 [![License: MIT](https://img.shields.io/github/license/cnaustin/PacMan-Arduino-Mega?style=for-the-badge)](LICENSE)
-[![GitHub Stars](https://img.shields.io/github/stars/cnaustin/PacMan-Arduino-Mega?style=for-the-badge)](https://github.com/cnaustin/PacMan-Arduino-Mega/stargazers)
 [![GitHub Issues](https://img.shields.io/github/issues/cnaustin/PacMan-Arduino-Mega?style=for-the-badge)](https://github.com/cnaustin/PacMan-Arduino-Mega/issues)
 
 
