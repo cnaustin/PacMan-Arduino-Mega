@@ -11,3 +11,5 @@ build/
 release/
 
 release/
+*.bak
+.theia/
