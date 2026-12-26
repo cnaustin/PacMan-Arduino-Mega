@@ -1,5 +1,6 @@
 ﻿# Pac-Man with Arduino Mega 2560 (`PacMan-Arduino-Mega`)
 
+[![PacMan-Arduino-Mega](https://shields.io)](https://github.com)
 [![Download Latest Release](https://shields.io)](https://github.com)
 [![License: MIT](https://shields.io)](LICENSE)
 [![GitHub Stars](https://shields.io)](https://github.com)
@@ -163,3 +164,4 @@ cd tools\PacManConsole && dotnet run -c Release
 ## Author
 
 **Christina Austin** ([@cnaustin](https://github.com/cnaustin))
+
