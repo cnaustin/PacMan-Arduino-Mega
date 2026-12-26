@@ -1,10 +1,10 @@
 ﻿# Pac-Man with Arduino Mega 2560 (`PacMan-Arduino-Mega`)
 
-[![PacMan-Arduino-Mega](https://shields.io)](https://github.com)
-[![Download Latest Release](https://shields.io)](https://github.com)
-[![License: MIT](https://shields.io)](LICENSE)
-[![GitHub Stars](https://shields.io)](https://github.com)
-[![GitHub Issues](https://shields.io)](https://github.com)](https://github.com)
+[![PacMan-Arduino-Mega](https://img.shields.io/badge/PacMan--Arduino--Mega-ATmega2560-00979D?style=for-the-badge&logo=arduino&logoColor=white)](https://https://github.com)
+[![Download Latest Release](https://img.shields.io/github/v/release/cnaustin/PacMan-Arduino-Mega?label=Download%20Latest%20Release&style=for-the-badge&logo=windows)](https://https://github.com/releases/latest)
+[![License: MIT](https://img.shields.io/github/license/cnaustin/PacMan-Arduino-Mega?style=for-the-badge)](LICENSE)
+[![GitHub Stars](https://img.shields.io/github/stars/cnaustin/PacMan-Arduino-Mega?style=for-the-badge)](https://https://github.com/stargazers)
+[![GitHub Issues](https://img.shields.io/github/issues/cnaustin/PacMan-Arduino-Mega?style=for-the-badge)](https://https://github.com/issues)
 
 A hardware-backed 1980 arcade Pac-Man implementation and live virtual machine debugger powered by an **Arduino Mega 2560** and a **.NET 11 Windows Forms** split-screen console (`PacManConsole`).
 
@@ -16,7 +16,7 @@ The Arduino Mega executes the Pac-Man arcade logic inside a custom CHIP-8-inspir
 
 No Visual Studio or .NET SDK is required to run the prebuilt Windows release:
 
-1. Download **`PacManConsole-win-x64.zip`** from the [Latest Release](https://github.com) page and extract it to a folder.
+1. Download **`PacManConsole-win-x64.zip`** from the [Latest Release](https://https://github.com/releases/latest) page and extract it to a folder.
 2. Connect your flashed **Arduino Mega 2560** via USB (defaults to **`COM3`**) and close any other serial monitor (such as Arduino IDE Serial Monitor or Tera Term).
 3. Double-click **`PacManConsole.exe`** *(if Windows Defender SmartScreen prompts on first launch, click **More info** → **Run anyway**)*.
 4. Confirm **`COM3`** is selected in the top-right toolbar and click **CONNECT**.
@@ -100,7 +100,7 @@ PacMan-Arduino-Mega/
 
 ### 1. Clone the Repository
 ```powershell
-git clone https://github.com && cd PacMan-Arduino-Mega
+git clone https://https://github.com.git && cd PacMan-Arduino-Mega
 ```
 
 ### 2. Compile & Upload Firmware (Arduino Mega 2560)
