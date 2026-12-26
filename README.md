@@ -4,7 +4,7 @@
 [![Download Latest Release](https://shields.io)](https://github.com)
 [![License: MIT](https://shields.io)](LICENSE)
 [![GitHub Stars](https://shields.io)](https://github.com)
-[![GitHub Issues](https://shields.io)](https://github.com)
+[![GitHub Issues](https://shields.io)](https://github.com)](https://github.com)
 
 A hardware-backed 1980 arcade Pac-Man implementation and live virtual machine debugger powered by an **Arduino Mega 2560** and a **.NET 11 Windows Forms** split-screen console (`PacManConsole`).
 
@@ -164,4 +164,5 @@ cd tools\PacManConsole && dotnet run -c Release
 ## Author
 
 **Christina Austin** ([@cnaustin](https://github.com/cnaustin))
+
 
