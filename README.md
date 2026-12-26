@@ -1,8 +1,21 @@
 ﻿# Pac-Man with Arduino Mega 2560 (`PacMan-Arduino-Mega`)
 
+[![Download Latest Release](https://shields.io)](https://github.com)
+
 A hardware-backed 1980 arcade Pac-Man implementation and live virtual machine debugger powered by an **Arduino Mega 2560** and a **.NET 11 Windows Forms** split-screen console (`PacManConsole`).
 
 The Arduino Mega executes the Pac-Man arcade logic inside a custom CHIP-8-inspired virtual machine (`MegaVM`) with 4 KB of virtual SRAM, streaming **1,060-byte telemetry frames at 500,000 bps** over USB serial while accepting **5-byte real-time control packets** from the Windows desktop console.
+
+---
+
+## Quick Start (Windows `.exe` Release)
+
+No Visual Studio or .NET SDK is required to run the prebuilt Windows release:
+
+1. Download **`PacManConsole-win-x64.zip`** from the [Latest Release](https://github.com) page and extract it to a folder.
+2. Connect your flashed **Arduino Mega 2560** via USB (defaults to **`COM3`**) and close any other serial monitor (such as Arduino IDE Serial Monitor or Tera Term).
+3. Double-click **`PacManConsole.exe`** *(if Windows Defender SmartScreen prompts on first launch, click **More info** → **Run anyway**)*.
+4. Confirm **`COM3`** is selected in the top-right toolbar and click **CONNECT**.
 
 ---
 
@@ -47,7 +60,7 @@ PacMan-Arduino-Mega/
 │   └── MegaPacMan/               # Arduino Mega 2560 C++ firmware & MegaVM engine
 │       ├── MegaPacMan.ino        # Main sketch, serial framing & 35 FPS frame loop
 │       ├── megavm.h              # Packet structs & MegaPacManVM class definition
-│       ├── megavm.cpp            # Virtual machine memory & opcode execution
+│       ├── megavm.cpp          # Virtual machine memory & opcode execution
 │       ├── megavm_arcade.cpp     # Pac-Man game rules, ghost AI & collision logic
 │       └── pacman_rom.h        # PROGMEM maze template & virtual ROM bytecode
 ├── images/                       # UI and hardware debugger screenshots
@@ -69,7 +82,7 @@ PacMan-Arduino-Mega/
 
 ---
 
-## Hardware & Software Requirements
+## Hardware & Software Requirements (Building from Source)
 
 * **Hardware**: Arduino Mega 2560 (ATmega2560 @ 16 MHz) connected via USB (`COM3` default).
 * **Firmware Toolchain**: Arduino IDE 2.x or `arduino-cli` (`arduino:avr:mega` core).
@@ -77,7 +90,7 @@ PacMan-Arduino-Mega/
 
 ---
 
-## Build & Run
+## Build & Run from Source
 
 ### 1. Clone the Repository
 ```powershell
@@ -144,4 +157,4 @@ cd tools\PacManConsole && dotnet run -c Release
 
 ## Author
 
-**Christina Austin** ([@cnaustin](https://github.com))
+**Christina Austin** ([@cnaustin](https://github.com/cnaustin))
