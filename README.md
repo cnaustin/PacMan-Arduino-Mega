@@ -1,11 +1,4 @@
-﻿# Pac-Man with Arduino Mega 2560 (`PacMan-Arduino-Mega`)
-
-[![PacMan-Arduino-Mega](https://img.shields.io/badge/PacMan--Arduino--Mega-ATmega2560-00979D?style=for-the-badge&logo=arduino&logoColor=white)](https://https://github.com)
-[![Download Latest Release](https://github.com/cnaustin/PacMan-Arduino-Mega?label=Download%20Latest%20Release&style=for-the-badge&logo=windows)](https://github.com/cnaustin/PacMan-Arduino-Mega/releases/latest)
-[![License: MIT](https://github.com/cnaustin/PacMan-Arduino-Mega?style=for-the-badge)](LICENSE)
-[![GitHub Stars](https://github.com/cnaustin/PacMan-Arduino-Mega?style=for-the-badge)](https://github.com/cnaustin/PacMan-Arduino-Mega/stargazers)
-[![GitHub Issues](https://github.com/cnaustin/PacMan-Arduino-Mega?style=for-the-badge)](https://github.com/cnaustin/PacMan-Arduino-Mega/issues)
-
+﻿
 A hardware-backed 1980 arcade Pac-Man implementation and live virtual machine debugger powered by an **Arduino Mega 2560** and a **.NET 11 Windows Forms** split-screen console (`PacManConsole`).
 
 The Arduino Mega executes the Pac-Man arcade logic inside a custom CHIP-8-inspired virtual machine (`MegaVM`) with 4 KB of virtual SRAM, streaming **1,060-byte telemetry frames at 500,000 bps** over USB serial while accepting **5-byte real-time control packets** from the Windows desktop console.
@@ -164,7 +157,5 @@ cd tools\PacManConsole && dotnet run -c Release
 ## Author
 
 **Christina Austin** ([@cnaustin](https://github.com/cnaustin))
-
-
 
 
