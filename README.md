@@ -1,6 +1,9 @@
 ﻿# Pac-Man with Arduino Mega 2560 (`PacMan-Arduino-Mega`)
 
 [![Download Latest Release](https://shields.io)](https://github.com)
+[![License: MIT](https://shields.io)](LICENSE)
+[![GitHub Stars](https://shields.io)](https://github.com)
+[![GitHub Issues](https://shields.io)](https://github.com)
 
 A hardware-backed 1980 arcade Pac-Man implementation and live virtual machine debugger powered by an **Arduino Mega 2560** and a **.NET 11 Windows Forms** split-screen console (`PacManConsole`).
 
@@ -77,6 +80,8 @@ PacMan-Arduino-Mega/
 │       ├── MainForm.Rendering.cs # GDI+ playfield & 16x16 SRAM heatmap renderers
 │       ├── PacManSoundEngine.cs  # Low-latency Win32 waveOut PCM sound synthesizer
 │       └── SerialClient.cs       # 500,000 bps serial protocol, XOR framing & disassembler
+├── CHANGELOG.md
+├── LICENSE
 └── README.md
 ```
 
