@@ -1,0 +1,39 @@
+﻿name: Feature Request
+description: Suggest an arcade enhancement, debugger tool, or hardware feature
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Target Area
+      options:
+        - Arcade Gameplay & Ghost AI
+        - Hardware Debugger / SRAM Heatmap / Disassembler
+        - Arcade Audio Synthesizer
+        - External Hardware (Buttons, LEDs, Buzzer, Display)
+        - Documentation / Release Packaging
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem or idea does this address?
+      description: Explain what you would like to add or improve and why.
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed Solution
+      description: Describe how you envision this feature working.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Additional Context
+      description: Add mockups, opcode ideas, or references if applicable.
