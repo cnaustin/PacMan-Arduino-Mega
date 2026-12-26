@@ -121,7 +121,7 @@ void setup() {
     pinMode(LED_BUILTIN, OUTPUT);
     digitalWrite(LED_BUILTIN, LOW);
 
-    // Seed pseudo-random number generator from floating analog pin A0 for ghost AI variety
+    // Seed pseudo-random number generator from floating analog pin A0 for ghost variety
     randomSeed(analogRead(A0));
 
     // Initialize high-speed 500,000 bps USB serial connection
